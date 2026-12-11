@@ -56,6 +56,7 @@ This file (copied from `config.prod.yaml` or `config.dev.yaml` during installati
     *   `timeLimit`: Maximum seconds the solver can run (default: `5`).
     *   `optimalityGap`: The target gap for the solver (default: `0.2`).
     *   `roleCouplingWeight`: Weight for role coupling constraints.
+    *   `roleCouplingMode`: Direction for role coupling (`0`: driver-to-spotter, `1`: spotter-to-driver, `2`: both; default: `0`).
     *   `rotationBeatWeight`: Weight for rotation beat constraints.
     *   `spotterMode`: Default spotter logic mode.
     *   `allowNoSpotter`: Whether to allow solutions without a spotter.
@@ -144,7 +145,7 @@ When running locally without the `LOG_DIR` environment variable, logs are direct
 - Every request, including:
     - HTTP method and URI.
     - Referrer header.
-    - Query parameters (e.g., `spotterMode`, `allowNoSpotter`).
+    - Query parameters (e.g., `spotterMode`, `allowNoSpotter`, `roleCouplingMode`).
     - `instanceId` (if provided in the JSON body; an arbitrary identifier from the caller).
 - Full JSON request and response (only if `requestDirectory` is configured for debugging).
 - Unauthorized access attempts.

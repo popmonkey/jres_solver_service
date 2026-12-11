@@ -26,6 +26,7 @@ mod ffi {
         allow_no_spotter: bool,
         optimality_gap: f64,
         role_coupling_weight: f64,
+        role_coupling_mode: i32,
         rotation_beat_weight: f64,
         diagnose: bool,
     }
@@ -45,6 +46,8 @@ struct SolveConfig {
     time_limit: i32,
     optimality_gap: f64,
     role_coupling_weight: f64,
+    #[serde(default)]
+    role_coupling_mode: i32,
     rotation_beat_weight: f64,
     spotter_mode: i32,
     allow_no_spotter: bool,
@@ -76,6 +79,7 @@ struct AppState {
 struct SolveQueryParams {
     spotter_mode: Option<i32>,
     allow_no_spotter: Option<bool>,
+    role_coupling_mode: Option<i32>,
 }
 
 async fn auth(
@@ -147,6 +151,7 @@ async fn solve(
         allow_no_spotter: params.allow_no_spotter.unwrap_or(config.solve.allow_no_spotter),
         optimality_gap: config.solve.optimality_gap,
         role_coupling_weight: config.solve.role_coupling_weight,
+        role_coupling_mode: params.role_coupling_mode.unwrap_or(config.solve.role_coupling_mode),
         rotation_beat_weight: config.solve.rotation_beat_weight,
         diagnose: false,
     };
@@ -154,12 +159,13 @@ async fn solve(
     info!(
         instance_id = %instance_id,
         request_id = %request_id,
-        "Solver options: time_limit={}, spotter_mode={}, allow_no_spotter={}, optimality_gap={}, role_coupling_weight={}, rotation_beat_weight={}",
+        "Solver options: time_limit={}, spotter_mode={}, allow_no_spotter={}, optimality_gap={}, role_coupling_weight={}, role_coupling_mode={}, rotation_beat_weight={}",
         options.time_limit,
         options.spotter_mode,
         options.allow_no_spotter,
         options.optimality_gap,
         options.role_coupling_weight,
+        options.role_coupling_mode,
         options.rotation_beat_weight
     );
 

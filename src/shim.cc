@@ -10,13 +10,14 @@ rust::String solve_wrapper(rust::String input_json, const SolverOptions& options
     std::string input_str(input_json);
 
     // Convert options
-    JresSolverOptions c_options;
+    JresSolverOptions c_options = {};
     c_options.timeLimit = options.time_limit;
     c_options.spotterMode = static_cast<JresSpotterMode>(options.spotter_mode);
     c_options.allowNoSpotter = options.allow_no_spotter;
     c_options.optimalityGap = options.optimality_gap;
     c_options.roleCouplingWeight = options.role_coupling_weight;
     c_options.rotationBeatWeight = options.rotation_beat_weight;
+    c_options.roleCouplingMode = static_cast<JresRoleCouplingMode>(options.role_coupling_mode);
 
     // Convert input
     JresSolverInput* input = jres_input_from_json(input_str.c_str());

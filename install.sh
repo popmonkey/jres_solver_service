@@ -34,15 +34,18 @@ fi
 
 # Setup local Highs dependency
 HIGHS_DIR="vendor/highs"
-REQUIRED_HIGHS_URL="https://github.com/popmonkey/jres_solver_cpp/releases/download/highs-static-v1.12.0/highs-v1.12.0-linux-x64.zip"
+HIGHS_VERSION="1.16.1"
+REQUIRED_HIGHS_URL="https://github.com/popmonkey/jres_solver_cpp/releases/download/highs-static-v${HIGHS_VERSION}/highs-v${HIGHS_VERSION}-linux-x64.zip"
 
-if [ ! -d "$HIGHS_DIR" ]; then
-    echo "Setting up local Highs dependency in $HIGHS_DIR..."
-    mkdir -p $HIGHS_DIR
+if [ ! -f "$HIGHS_DIR/.version" ] || [ "$(cat "$HIGHS_DIR/.version")" != "$HIGHS_VERSION" ]; then
+    echo "Setting up local Highs v${HIGHS_VERSION} dependency in $HIGHS_DIR..."
+    rm -rf "$HIGHS_DIR"
+    mkdir -p "$HIGHS_DIR"
     TMP_DIR=$(mktemp -d)
-    curl -L -o $TMP_DIR/highs.zip "$REQUIRED_HIGHS_URL"
-    unzip -q $TMP_DIR/highs.zip -d $HIGHS_DIR
-    rm -rf $TMP_DIR
+    curl -L -o "$TMP_DIR/highs.zip" "$REQUIRED_HIGHS_URL"
+    unzip -q "$TMP_DIR/highs.zip" -d "$HIGHS_DIR"
+    echo "$HIGHS_VERSION" > "$HIGHS_DIR/.version"
+    rm -rf "$TMP_DIR"
 fi
 
 # Build the service
