@@ -32,6 +32,23 @@ if [ ! -z "$REQUEST_DIR" ]; then
     mkdir -p "$REQUEST_DIR"
 fi
 
+# Setup local jres_solver dependency
+JRES_SOLVER_DIR="vendor/jres_solver"
+JRES_SOLVER_VERSION="3.2.0"
+JRES_SOLVER_SAFE_VERSION="${JRES_SOLVER_VERSION//./_}"
+REQUIRED_JRES_SOLVER_URL="https://github.com/popmonkey/jres_solver_cpp/releases/download/v${JRES_SOLVER_VERSION}/jres_solver-v${JRES_SOLVER_SAFE_VERSION}-linux-x64.tar.gz"
+
+if [ ! -f "$JRES_SOLVER_DIR/.version" ] || [ "$(cat "$JRES_SOLVER_DIR/.version")" != "$JRES_SOLVER_VERSION" ]; then
+    echo "Setting up local jres_solver v${JRES_SOLVER_VERSION} dependency in $JRES_SOLVER_DIR..."
+    rm -rf "$JRES_SOLVER_DIR"
+    mkdir -p "$JRES_SOLVER_DIR"
+    TMP_DIR=$(mktemp -d)
+    curl -fsSL -o "$TMP_DIR/jres_solver.tar.gz" "$REQUIRED_JRES_SOLVER_URL"
+    tar -xzf "$TMP_DIR/jres_solver.tar.gz" --strip-components=1 -C "$JRES_SOLVER_DIR"
+    echo "$JRES_SOLVER_VERSION" > "$JRES_SOLVER_DIR/.version"
+    rm -rf "$TMP_DIR"
+fi
+
 # Setup local Highs dependency
 HIGHS_DIR="vendor/highs"
 HIGHS_VERSION="1.16.1"
@@ -42,7 +59,7 @@ if [ ! -f "$HIGHS_DIR/.version" ] || [ "$(cat "$HIGHS_DIR/.version")" != "$HIGHS
     rm -rf "$HIGHS_DIR"
     mkdir -p "$HIGHS_DIR"
     TMP_DIR=$(mktemp -d)
-    curl -L -o "$TMP_DIR/highs.zip" "$REQUIRED_HIGHS_URL"
+    curl -fsSL -o "$TMP_DIR/highs.zip" "$REQUIRED_HIGHS_URL"
     unzip -q "$TMP_DIR/highs.zip" -d "$HIGHS_DIR"
     echo "$HIGHS_VERSION" > "$HIGHS_DIR/.version"
     rm -rf "$TMP_DIR"
