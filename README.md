@@ -72,11 +72,9 @@ Create a file named `jres_api_key.txt` in the project root (or installation dire
 
 If you are deploying to a new site, you may need to edit the variables at the top of `install.sh`:
 
-*   `SERVICE_NAME`: The name of the `systemd` service (default: `jres_solver`).
-*   `INSTALL_DIR`: Where the code and binary will reside (default: `/opt/jres_solver_service`).
-*   `LOG_DIR`: Where the application logs will be written (default: `/var/log/jres_solver`).
-*   `USER_NAME`: The system user that will run the service (default: `jres`).
-*   `APACHE_SITE_CONFIG`: The path to your Apache VirtualHost configuration file (e.g., `/etc/apache2/sites-available/your-site.conf`). The installer will append proxy rules to this file.
+*   `SERVICE_NAME`: The name of the PM2 process (default: `jres_solver`).
+*   `LOG_DIR`: Where the application logs will be written (default: `service/logs` within the project directory).
+*   `APACHE_SITE_CONFIG`: The path to your Apache VirtualHost configuration file (e.g., `/etc/apache2/sites-available/your-site.conf`). The installer references this path when printing the manual proxy configuration instructions.
 
 ## Production Setup
 
@@ -89,8 +87,9 @@ For production deployment on Linux, you can use the provided automated installat
 
 *   **OS:** Debian (Linux)
 *   **Architecture:** Typically x86_64 (ensure you match the library build in `vendor/jres_solver/lib/`)
+*   **Process Manager:** PM2
 *   **Reverse Proxy:** Apache2
-*   **Permissions:** Root/sudo access for installation
+*   **Permissions:** Local user access for installation (some steps may require sudo)
 
 ### Automated Installation
 
@@ -99,19 +98,17 @@ For production deployment on Linux, you can use the provided automated installat
 3.  **Run Installer:**
     ```bash
     chmod +x install.sh
-    sudo ./install.sh
+    ./install.sh
     ```
 
-The script will automatically install dependencies, create a dedicated `jres` user, build the service in release mode, and configure a `systemd` unit (`jres_solver.service`) to ensure the service starts at boot and recovers from crashes.
-
->[!NOTE]
->The install script has only been tested on Debian Trixie
+The script will automatically install dependencies, build the service in release mode, and configure it to run under **PM2**.
 
 ### Service Management
 
-*   **Check status:** `sudo systemctl status jres_solver`
-*   **View logs:** `sudo journalctl -u jres_solver -f` (for systemd logs) or check `/var/log/jres_solver/jres_solver.log`
-*   **Restart:** `sudo systemctl restart jres_solver`
+*   **Check status:** `pm2 status jres_solver`
+*   **View live logs:** `pm2 logs jres_solver`
+*   **View log files:** check `service/logs/jres_solver.log`
+*   **Restart:** `pm2 restart jres_solver`
 
 ## Monitoring
 
@@ -133,9 +130,9 @@ The service uses the `tracing` crate for structured logging.
 
 ### Production
 
-In production, the service logs to `/var/log/jres_solver/jres_solver.log`. 
-- **Rotation:** Managed by `logrotate` (daily, 14 days retention).
-- **Configuration:** Set via the `LOG_DIR` and `RUST_LOG` environment variables in the systemd service file.
+In production, the service logs to `service/logs/jres_solver.log`. 
+- **PM2 Logs:** PM2 also maintains its own logs in `service/logs/pm2.out.log` and `service/logs/pm2.err.log`.
+- **Configuration:** Set via the `LOG_DIR` and `RUST_LOG` environment variables in `ecosystem.config.js`.
 
 ### Development
 

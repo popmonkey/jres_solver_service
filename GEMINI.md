@@ -17,7 +17,7 @@ A high-performance web service built in Rust that wraps the `jres_solver_cpp` li
 ## Architecture
 
 1. **Request:** Client sends `POST` JSON to Apache.
-2. **Proxy:** Apache forwards to `localhost:8080`.
+2. **Proxy:** Apache forwards to `127.0.0.1:11080` (or the port configured in `config.yaml`).
 3. **Rust:** Axum receives JSON, deserializes into Rust structs.
 4. **Bridge:** Data is passed across the FFI boundary using `cxx`.
 5. **C++:** `jres_solver_cpp` executes the logic.
@@ -34,5 +34,6 @@ A high-performance web service built in Rust that wraps the `jres_solver_cpp` li
 
 ## Deployment Strategy
 
-* Managed as a `systemd` service on the Apache server.
-* Listens on `127.0.0.1:8080`.
+* Managed as a PM2 process.
+* Application logs are written to `service/logs/jres_solver.log`.
+* Listens on `127.0.0.1:11080` (or as configured in `config.yaml`).

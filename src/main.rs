@@ -151,6 +151,18 @@ async fn solve(
         diagnose: false,
     };
 
+    info!(
+        instance_id = %instance_id,
+        request_id = %request_id,
+        "Solver options: time_limit={}, spotter_mode={}, allow_no_spotter={}, optimality_gap={}, role_coupling_weight={}, rotation_beat_weight={}",
+        options.time_limit,
+        options.spotter_mode,
+        options.allow_no_spotter,
+        options.optimality_gap,
+        options.role_coupling_weight,
+        options.rotation_beat_weight
+    );
+
     let input_str = input.to_string();
     let input_str_solve = input_str.clone();
     let options_solve = options.clone();
